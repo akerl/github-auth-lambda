@@ -1,11 +1,12 @@
-//go:generate resources -output static.go -declare -var static -fmt -trim assets/ assets/*
 package main
 
 import (
 	"context"
 	"encoding/base64"
 	"fmt"
+	"io/fs"
 	"log"
+	"net/http"
 
 	"github.com/akerl/github-auth-lambda/session"
 	"github.com/akerl/go-lambda/apigw/events"
@@ -26,12 +27,14 @@ func fail(msg string) (events.Response, error) {
 	return events.Fail(userError)
 }
 
+//revive:disable-next-line:line-length-limit
 func success(req events.Request, sess session.Session) (events.Response, error) {
 	target := sess.Target
 	sess.Target = ""
 	return redirect(req, sess, target)
 }
 
+//revive:disable-next-line:line-length-limit
 func redirect(req events.Request, sess session.Session, target string) (events.Response, error) {
 	respTarget := target
 	if respTarget == "" {
@@ -44,7 +47,7 @@ func redirect(req events.Request, sess session.Session, target string) (events.R
 	}
 
 	return events.Response{
-		StatusCode: 303,
+		StatusCode: http.StatusSeeOther,
 		Headers: map[string]string{
 			"Location":   respTarget,
 			"Set-Cookie": cookie,
@@ -53,7 +56,7 @@ func redirect(req events.Request, sess session.Session, target string) (events.R
 }
 
 func defaultHandler(req events.Request) (events.Response, error) {
-	return events.Redirect("https://"+req.Headers["Host"], 303)
+	return events.Redirect("https://"+req.Headers["Host"], http.StatusSeeOther)
 }
 
 func indexHandler(req events.Request) (events.Response, error) {
@@ -62,7 +65,7 @@ func indexHandler(req events.Request) (events.Response, error) {
 		return fail(fmt.Sprintf("failed to exec template: %s", err))
 	}
 	return events.Response{
-		StatusCode: 200,
+		StatusCode: http.StatusOK,
 		Body:       page,
 		Headers: map[string]string{
 			"Content-Type": "text/html; charset=utf-8",
@@ -71,14 +74,14 @@ func indexHandler(req events.Request) (events.Response, error) {
 }
 
 func faviconHandler(req events.Request) (events.Response, error) {
-	favicon, found := static.files["/favicon.ico"]
-	if !found {
+	favicon, err := fs.ReadFile(static, "favicon.ico")
+	if err != nil {
 		return missingHandler(req)
 	}
 
-	encodedFavicon := base64.StdEncoding.EncodeToString(favicon.data)
+	encodedFavicon := base64.StdEncoding.EncodeToString(favicon)
 	return events.Response{
-		StatusCode: 200,
+		StatusCode: http.StatusOK,
 		Body:       encodedFavicon,
 		Headers: map[string]string{
 			"Content-Type": "image/x-icon",
@@ -88,7 +91,7 @@ func faviconHandler(req events.Request) (events.Response, error) {
 }
 
 func missingHandler(_ events.Request) (events.Response, error) {
-	return events.Respond(404, "resource does not exist")
+	return events.Respond(http.StatusNotFound, "resource does not exist")
 }
 
 func authHandler(req events.Request) (events.Response, error) {
@@ -119,6 +122,7 @@ func logoutHandler(req events.Request) (events.Response, error) {
 	return redirect(req, session.Session{}, "")
 }
 
+//revive:disable-next-line:cognitive-complexity
 func callbackHandler(req events.Request) (events.Response, error) {
 	sess, err := sm.Read(req)
 	if err != nil {
@@ -133,7 +137,8 @@ func callbackHandler(req events.Request) (events.Response, error) {
 
 	if sess.Nonce == "" {
 		log.Print("callback hit with no nonce")
-		return events.Redirect("https://"+req.Headers["Host"], 303)
+		target := "https://" + req.Headers["Host"]
+		return events.Redirect(target, http.StatusSeeOther)
 	} else if sess.Nonce != actual {
 		return fail("nonce mismatch")
 	}
@@ -141,7 +146,9 @@ func callbackHandler(req events.Request) (events.Response, error) {
 	code := req.QueryStringParameters["code"]
 	token, err := oauthCfg.Exchange(context.Background(), code)
 	if err != nil {
-		return fail(fmt.Sprintf("there was an issue getting your token: %s", err))
+		return fail(
+			fmt.Sprintf("there was an issue getting your token: %s", err),
+		)
 	}
 
 	if !token.Valid() {
@@ -156,7 +163,10 @@ func callbackHandler(req events.Request) (events.Response, error) {
 	}
 	sess.Login = *user.Login
 
-	teams, _, err := client.Teams.ListUserTeams(context.Background(), &github.ListOptions{})
+	teams, _, err := client.Teams.ListUserTeams(
+		context.Background(),
+		&github.ListOptions{},
+	)
 	if err != nil {
 		return fail(fmt.Sprintf("error getting teams: %s", err))
 	}

@@ -1,3 +1,4 @@
+// Package session configures how session tokens are handled
 package session
 
 import (

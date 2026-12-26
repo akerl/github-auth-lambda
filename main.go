@@ -1,3 +1,5 @@
+// github-auth-lambda creates a Lambda that performs authentication against
+// Github orgs and teams
 package main
 
 import (

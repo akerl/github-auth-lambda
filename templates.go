@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io/fs"
 	"sort"
 
 	"github.com/akerl/go-lambda/apigw/events"
@@ -17,14 +18,12 @@ var (
 )
 
 func loadTemplate(name string) error {
-	var err error
-
 	tplName := fmt.Sprintf("%s.hbs", name)
-	tplFile, found := static.String(tplName)
-	if !found {
+	tplFile, err := fs.ReadFile(static, tplName)
+	if err != nil {
 		return fmt.Errorf("template not found: %s", tplFile)
 	}
-	templates[name], err = engine.ParseString(tplFile)
+	templates[name], err = engine.ParseTemplate(tplFile)
 	if err != nil {
 		return fmt.Errorf("template failed to parse (%s): %s", tplFile, err)
 	}

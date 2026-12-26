@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/base64"
+	"errors"
 	"fmt"
 
 	"github.com/akerl/go-lambda/s3"
@@ -19,6 +20,7 @@ type configFile struct {
 	TemplateData  map[string]string `json:"templatedata"`
 }
 
+//revive:disable-next-line:cognitive-complexity
 func loadConfig() (*configFile, error) {
 	c := configFile{}
 	cf, err := s3.GetConfigFromEnv(&c)
@@ -28,18 +30,20 @@ func loadConfig() (*configFile, error) {
 	cf.OnError = func(_ *s3.ConfigFile, err error) {
 		fmt.Println(err)
 	}
+	//revive:disable-next-line:add-constant
 	cf.Autoreload(60)
 
 	if c.Lifetime == 0 {
+		//revive:disable-next-line:add-constant
 		c.Lifetime = 86400
 	}
 
 	if c.ClientSecret == "" || c.ClientID == "" {
-		return &c, fmt.Errorf("clientid and clientsecret not set")
+		return &c, errors.New("clientid and clientsecret not set")
 	}
 
 	if c.Base64SignKey == "" || c.Base64EncKey == "" {
-		return &c, fmt.Errorf("signing and encryption keys not set")
+		return &c, errors.New("signing and encryption keys not set")
 	}
 
 	c.SignKey, err = base64.URLEncoding.DecodeString(c.Base64SignKey)
