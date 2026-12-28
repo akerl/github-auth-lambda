@@ -3,7 +3,7 @@ module github.com/akerl/github-auth-lambda
 go 1.20
 
 require (
-	github.com/akerl/go-lambda v0.6.0
+	github.com/akerl/go-lambda v0.7.0
 	github.com/google/go-github/v25 v25.1.3
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/securecookie v1.1.2
