@@ -6,7 +6,7 @@ require (
 	github.com/akerl/go-lambda v0.6.0
 	github.com/google/go-github/v25 v25.1.3
 	github.com/google/uuid v1.6.0
-	github.com/gorilla/securecookie v1.1.1
+	github.com/gorilla/securecookie v1.1.2
 	github.com/osteele/liquid v1.3.1
 	golang.org/x/oauth2 v0.11.0
 )
