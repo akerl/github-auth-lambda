@@ -1,6 +1,6 @@
 module github.com/akerl/github-auth-lambda
 
-go 1.20
+go 1.26.0
 
 require (
 	github.com/akerl/go-lambda v0.7.0
@@ -8,7 +8,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/securecookie v1.1.2
 	github.com/osteele/liquid v1.3.1
-	golang.org/x/oauth2 v0.11.0
+	golang.org/x/oauth2 v0.38.0
 )
 
 require (
@@ -32,11 +32,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sts v1.19.0 // indirect
 	github.com/aws/smithy-go v1.13.5 // indirect
 	github.com/ghodss/yaml v1.0.0 // indirect
-	github.com/golang/protobuf v1.5.3 // indirect
 	github.com/google/go-querystring v1.0.0 // indirect
 	github.com/osteele/tuesday v1.0.3 // indirect
-	golang.org/x/net v0.14.0 // indirect
-	google.golang.org/appengine v1.6.7 // indirect
-	google.golang.org/protobuf v1.31.0 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 )
