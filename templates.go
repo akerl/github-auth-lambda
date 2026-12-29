@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 	"io/fs"
-	"sort"
+	"slices"
 
 	"github.com/akerl/go-lambda/apigw/events"
 	"github.com/osteele/liquid"
@@ -59,7 +59,7 @@ func newTemplateContext(req events.Request) (map[string]any, error) {
 		orgs[idx] = org
 		idx++
 	}
-	sort.Strings(orgs)
+	slices.Sort(orgs)
 
 	tc := map[string]any{
 		"request": req,
