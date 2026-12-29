@@ -7,7 +7,7 @@ require (
 	github.com/google/go-github/v25 v25.1.3
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/securecookie v1.1.2
-	github.com/osteele/liquid v1.3.1
+	github.com/osteele/liquid v1.9.2
 	golang.org/x/oauth2 v0.38.0
 )
 
@@ -33,6 +33,9 @@ require (
 	github.com/aws/smithy-go v1.13.5 // indirect
 	github.com/ghodss/yaml v1.0.0 // indirect
 	github.com/google/go-querystring v1.0.0 // indirect
-	github.com/osteele/tuesday v1.0.3 // indirect
+	github.com/osteele/tuesday v1.1.1 // indirect
+	golang.org/x/mod v0.33.0 // indirect
+	golang.org/x/sync v0.19.0 // indirect
+	golang.org/x/tools v0.42.0 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 )
